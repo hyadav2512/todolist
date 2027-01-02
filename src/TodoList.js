@@ -2,8 +2,6 @@ import React from 'react';
 import { useState } from 'react';
 
 function TodoList(){
-    console.log("TodoList rendered");
-
     const [tasks, setTasks] = useState([]);
     const [currentTask, setCurrentTask] = useState('');
 
@@ -18,14 +16,20 @@ function TodoList(){
             return;
         }
         const id = crypto.randomUUID();
-        setTasks((prev)=>[...prev, {id, name:currentTask}]);
+        setTasks((prev)=>[...prev, {id, name:currentTask.trim(), status:false}]);
         setCurrentTask('');
     }
 
     const deleteTask = (deleteId) =>{
-        console.log(deleteId);
-        setTasks((prev)=>prev.filter((task, _)=>task.id!==deleteId));
+        setTasks((prev)=>prev.filter(task=>task.id!==deleteId));
     }
+
+    const handleStatusChange = (id)=>{
+        setTasks((prev)=>prev.map(task => task.id ===id ? {
+            ...task, status:!task.status
+        } : task ))
+    }
+
     return(
         <>
             <form onSubmit={(e)=>handleSubmit(e)}>
@@ -42,6 +46,7 @@ function TodoList(){
                         return (
                             <li key={task.id}>{task.name}
                                 <button onClick={() => deleteTask(task.id)}>Delete</button>
+                                <input type = "checkbox" checked= {task.status} key = {task.id} onChange = {()=>handleStatusChange(task.id)}></input>
                             </li>
                         )
                     })
